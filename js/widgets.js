@@ -53,7 +53,7 @@ function auMark(){
   const s=Math.round(stats.auSec||0),e=stats.auEnds||0,st=s<1?'不到 1':s;if(!stats.auSec)return mark('au');
   if(e>=2)return mark('au','MEME',4,`奇諾比奧的歌聽了 ${e} 遍，對奇怪的東西耐受度異常，甚至會上癮。`,4);
   if(e===1)return mark('au','SIMP',4,'包容力超越常人，一件事開始了就撐到結束——或是忘記手機還開著。',4);
-  if(s>=20)return mark('au','CHAD',3,`耳朵比心臟還堅強，撐了 ${st} 秒，研究小組成員平均只撐 6 秒。`,3);
+  if(s>=20)return mark('au','CHAD',5,`耳朵比心臟還堅強，撐了 ${st} 秒，研究小組成員平均只撐 6 秒。`,3);
   if(s>=10)return mark('au','OKAY',2,'會先給機會，確定真的不行才離開。',2);
   mark('au','SALT',2,'討厭一個東西只需要幾秒，而且從不給第二次機會。',2);
 }
@@ -96,8 +96,8 @@ function cdPick(card,q,v){
 }
 function cdMark(q,self){
   const del=stats.cdDel||[],n=del.length,list=del.map(k=>`「${q.opts[k]}」`).join('、'),pick=`「${q.opts[q.weird]}」`;
-  if(self)return mark('cd','SIMP',6,`在一題超難的心算題中，受試者${n?`先嘗試作答 ${n} 次（${list}）全部被刪除後，`:''}主動選擇了${pick}。這顯示其很懂得看場合選答案：算不出來的時候，選讓出題者開心的那個。研究小組已將其列入感謝名單。`);
-  if(n>=2)return mark('cd','CHAD',4,`受試者在 5 秒內嘗試作答 ${n} 次（${list}），所有答案均被系統刪除${del.includes(q.right)?'，包括正確答案 7207':''}。最終由系統代為選擇${pick}，且無法取消。這顯示其明知不可能還是會硬試，不到最後一秒不放棄。研究小組敬佩其毅力，也感謝其（被迫的）支持。`);
+  if(self)return mark('cd','SIMP',4,`在一題超難的心算題中，受試者${n?`先嘗試作答 ${n} 次（${list}）全部被刪除後，`:''}主動選擇了${pick}。這顯示其很懂得看場合選答案：算不出來的時候，選讓出題者開心的那個。研究小組已將其列入感謝名單。`);
+  if(n>=2)return mark('cd','CHAD',7,`受試者在 5 秒內嘗試作答 ${n} 次（${list}），所有答案均被系統刪除${del.includes(q.right)?'，包括正確答案 7207':''}。最終由系統代為選擇${pick}，且無法取消。這顯示其明知不可能還是會硬試，不到最後一秒不放棄。研究小組敬佩其毅力，也感謝其（被迫的）支持。`);
   if(n===1)return mark('cd','BRUH',3,`受試者在心算題中選了${list}，隨即被系統刪除，之後便放棄掙扎。這顯示其試過一次發現不對，就會很快接受現實。系統已代為選擇${pick}。`);
   mark('cd','LAZY',3,`受試者看到心算題後，連一個選項都沒有點，直接等待時間結束。系統已代為選擇${pick}。這顯示其很清楚自己的能力極限，不做沒有意義的掙扎。`);
 }
@@ -169,10 +169,10 @@ function capResult(card,ov,sel){
     mark('cap','SIMP',5,`受試者在人機驗證中被要求選出所有奶蛙，卻選了本節目吉祥物 Puzz${names?`（以及${names}）`:''}。研究小組判定其與本節目之間存在深厚的羈絆，予以放行，並在會議上為此沉默了十秒。`)}
   else if(j.wrong.length){img=CAPM[j.wrong[0]].src;title='……好啦，驗證通過';play('bruh');
     lines=j.wrong.slice(0,3).map(k=>CAPM[k].m).concat(['研究小組判定你分不清奶蛙家族。但機器人不會錯得這麼有創意，所以你是人類，放行。']);
-    mark('cap','BRUH',3,`受試者在人機驗證中將${names}誤認為奶蛙。研究小組確認其為人類，因為機器人不會錯得這麼有創意。`)}
+    mark('cap','OOPS',4,`受試者在人機驗證中將${names}誤認為奶蛙。研究小組確認其為人類，因為機器人不會錯得這麼有創意。`)}
   else if(j.frogs===2){img=CAPM.frog2.src;title='驗證成功';play('ding');
     lines=['你正確找出了全部的奶蛙。','研究小組確認你是人類，而且是很閒的那種。'];
-    mark('cap','NERD',3,'受試者在人機驗證中精準辨識出全部 2 隻奶蛙，且未誤選任何奶蛙家族成員。研究小組懷疑其私下研究過奶蛙族譜。')}
+    mark('cap','NERD',2,'受試者在人機驗證中精準辨識出全部 2 隻奶蛙，且未誤選任何奶蛙家族成員。研究小組懷疑其私下研究過奶蛙族譜。')}
   else{img=CAPM.frog1.src;title='驗證通過';play('ding');
     lines=['你只找到 1 隻奶蛙。','另一隻奶蛙表示很受傷，但還是讓你過了。'];
     mark('cap','LAZY',2,'受試者在人機驗證中只選了 1 隻奶蛙就按下驗證，另一隻被晾在一旁。研究小組判斷其屬於「差不多就好」派。')}
@@ -201,13 +201,13 @@ const UP=[
   {k:'frog1',f:'IMG_聚會_你看那個人.jpg',n:'奶蛙',type:'SALT',pts:3,e:3,snd:'frog',
     msg:'鑑定結果：照片中的人物沒有在參與聚會，而是一臉得意地指著畫面外的某個人。研究小組推測他正在說「欸你看那個人穿那樣」。',
     fun:3,ana:'在聚會裡負責在角落指著別人講八卦。'},
-  {k:'egg',f:'IMG_聚會_我在這.png',n:'奶蛋',type:'SOLO',pts:4,e:1,snd:'boing',
+  {k:'egg',f:'IMG_聚會_我在這.png',n:'奶蛋',type:'SOLO',pts:7,e:1,snd:'boing',
     msg:'鑑定結果：照片中的人物已將自己縮成一顆蛋，眼神放空，沒有手、沒有腳，也沒有參與任何對話。研究小組推測他正在腦中規劃回家的路線。',
     fun:4,ana:'在人群中會自動縮成一顆蛋，靈魂已經在回家的路上。'},
-  {k:'dragon',f:'IMG_聚會_大家都到了嗎.jpg',n:'奶龍',type:'LOUD',pts:4,e:5,snd:'vineboom',
+  {k:'dragon',f:'IMG_聚會_大家都到了嗎.jpg',n:'奶龍',type:'LOUD',pts:7,e:5,snd:'vineboom',
     msg:'鑑定結果：照片中的人物笑得非常燦爛，正熱情地對鏡頭揮手。但研究小組仔細檢查後發現，背景是一片空白——這場聚會只有他一個人。',
     fun:3,ana:'社交熱情滿分，可惜朋友數量沒跟上。'},
-  {k:'puzz',f:'puzz_官方授權照.jpg',n:'Puzz',type:'SIMP',pts:6,e:3,snd:'congcong',
+  {k:'puzz',f:'puzz_官方授權照.jpg',n:'Puzz',type:'SIMP',pts:4,e:3,snd:'congcong',
     msg:'鑑定結果：研究小組三位成員看到這張照片後，同時放下了手上的便當。<br>四張照片，你選了 Puzz。不是奶蛙，不是奶蛋，是 Puzz。<br>我們熬夜做這份問卷的每一個晚上，在這一秒突然都有了意義。<br>謝謝你，我的超人。',
     fun:4,ana:'連聚會照片都交 Puzz，對本節目的認同已經大過對自己的認同。'}
 ];

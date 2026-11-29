@@ -77,10 +77,10 @@ const THEMES=[
   ['在人際關係上，',['e2','e4','e5','up','q2']],
   ['思考方式上，',['s1','s2','s4','au2','vid2','m2','m4','q67']],
   ['面對情緒和別人的選擇時，',['t1','t5','t6']],
-  ['生活習慣方面，',['j1','j2','jd','jdt','j3a','j3b','j3c','j3e','j3d','j4','q3','pa','res']]
+  ['生活習慣方面，',['j1','j2','jd','jdt','j3a','j3b','j3c','j3e','j3d','j4','q3','pa','res','food2']]
 ];
 // 行為分析：作答過程中的小動作（「沒播放卻說有聽／有看」也算行為，不算思考方式）
-const BEH_KEYS=['ar','mb2','mbti','au2','vid2','spawn','au','vid','gagM'];
+const BEH_KEYS=['liar2','ar','mb2','mbti','au2','vid2','spawn','au','vid','gagM'];
 const isLie=k=>(k==='au2'||k==='vid2')&&marks[k]&&marks[k].type==='LIAR';
 // 句子上限：超過就照有趣度（同分看人格分數）挑，挑完再照題目順序排回去，讀起來才順
 const MAX_PER_THEME=3,MAX_BEH=4;
@@ -235,8 +235,8 @@ function reveal(fast){
     const self=(ans.mytype||'').trim().toUpperCase(),selfOk=MB_OK.test(self);
     // 奶蛙總共探頭 N-2 = 6 次（第 3～8 頁各一次），翻太快沒看到的也算漏看
     const fs=N-2,fc=Math.min(FROG.caught,fs),allFrog=fc===fs;
-    if(fs){if(allFrog)mark('frog','CHAD',7,`作答期間，一隻奶蛙曾 ${fs} 次從螢幕角落探頭偷看，受試者全數捕獲。忽有龐然大物，拔山倒樹而來，蓋一奶蛙也——而受試者每一次都看到了。其周邊視覺與反應速度遠超常模，研究小組懷疑其平常就很在意別人在看他。`);
-      else if(fc)mark('frog','RICK',1,`作答期間，一隻奶蛙曾 ${fs} 次從螢幕角落探頭偷看，受試者捕獲 ${fc} 次、漏看 ${fs-fc} 次。注意力尚可，但顯然有在分心。`);
+    if(fs){if(allFrog)mark('frog','CHAD',8,`作答期間，一隻奶蛙曾 ${fs} 次從螢幕角落探頭偷看，受試者全數捕獲。忽有龐然大物，拔山倒樹而來，蓋一奶蛙也——而受試者每一次都看到了。其周邊視覺與反應速度遠超常模，研究小組懷疑其平常就很在意別人在看他。`);
+      else if(fc)mark('frog','RICK',3,`作答期間，一隻奶蛙曾 ${fs} 次從螢幕角落探頭偷看，受試者捕獲 ${fc} 次、漏看 ${fs-fc} 次。注意力尚可，但顯然有在分心。`);
       else mark('frog','BRUH',3,`作答期間，一隻奶蛙曾 ${fs} 次從螢幕角落探頭偷看，受試者完全沒有察覺。忽有龐然大物，拔山倒樹而來，蓋一奶蛙也，受試者連頭都沒抬。研究小組建議其平時多留意身後。`)}
     gagMark();openMarks();
     // report.html（檢舉頁）會留下檢舉理由

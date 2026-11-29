@@ -88,7 +88,7 @@ function preloadRick(card){
 function rickRolled(card){
   const q=Q.j3,other=q.opts.length-1;stats.rolled=true;
   q.opts[other]='其他（你已經知道會發生什麼了）';const s=card.querySelector(`.opt[data-k="${other}"] span`);if(s)s.textContent=q.opts[other];
-  mark('spawn','RICK',7,'「其他」點了一次又一次，好奇心永遠贏過警覺心，最終被導向一段 1987 年的神秘音樂錄影帶。',5);
+  mark('spawn','RICK',18,'「其他」點了一次又一次，好奇心永遠贏過警覺心，最終被導向一段 1987 年的神秘音樂錄影帶。',5);
 }
 function playRick(card){
   ytShow('rick',CONFIG.rickId,h=>card.querySelector('.opts').insertAdjacentHTML('afterend',h));
@@ -97,7 +97,7 @@ function hotStarted(){const th=$('#thumb');stopAll();ytReveal('hot');if(th)th.re
 function hotDone(){
   stats.vidPlayed=true;
   const vc=$('#q_vid');if(vc){warn(vc,'vid','');if(ans.vid!==undefined)picks.vid(ans.vid,vc,null,null,true)}
-  mark('vid','RICK',1,'來路不明的影片照點不誤，防詐宣導對其無效。',2);
+  mark('vid','RICK',3,'來路不明的影片照點不誤，防詐宣導對其無效。',2);
 }
 
 const FROG={shown:0,caught:0,seen:{},off:false,t:[]};

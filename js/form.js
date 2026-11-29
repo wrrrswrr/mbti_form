@@ -200,7 +200,7 @@ function onTextIn(t){const id=t.dataset&&t.dataset.id;if(!id)return;ans[id]=t.va
   if(c.querySelector('.w-vd'))warn(c,'vd','');
   if(id==='tw')twLive(c,t.value);
   if(id==='pa')paLive(c,t.value);
-  if(id==='jdt')jdtLive(c,t.value);
+  if(id==='jdt')jdtLive(c,t.value,false,t);
   if(t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+'px';const n=c.querySelector('.tac');if(n)n.textContent=`已輸入 ${[...t.value.trim()].length} 字`}}
 document.addEventListener('input',e=>onTextIn(e.target));
 document.addEventListener('change',e=>{
@@ -313,7 +313,7 @@ const hooks={
     q.opts[3]=`「你是不是 ${t}」`;card.querySelector('.opt[data-k="3"] span').textContent=q.opts[3];
   },
   t4(card,q){
-    dodger(card,q,2,'dodge','好啦，有一點點',n=>mark('dodge','CHAD',n*2,''));
+    dodger(card,q,2,'dodge','好啦，有一點點',n=>mark('dodge','CHAD',n*3,''));
   },
   ig(card,q){
     dodger(card,q,2,'igDodge','好啦，等一下就去追',n=>{});

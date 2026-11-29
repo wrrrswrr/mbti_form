@@ -4,7 +4,8 @@ const pad2=n=>String(n).padStart(2,'0');
 // 年份可能是 0001 或超過 9999（瀏覽器允許到 275760 年），所以年份抓 4～6 位數；
 // 0～99 年不能直接 new Date(y,…)，會被當成 1900～1999 年，要用 setFullYear
 function jdtDate(v){
-  const m=(v||'').match(/^(\d{4,6})-(\d{2})-(\d{2})$/);if(!m)return null;
+  // 有些瀏覽器超過 9999 年會寫成 +010000-01-01，前面的 + 號也要吃
+  const m=(v||'').match(/^\+?(\d{4,6})-(\d{2})-(\d{2})$/);if(!m)return null;
   const d=new Date(0);d.setHours(0,0,0,0);d.setFullYear(+m[1],m[2]-1,+m[3]);return d;
 }
 function jdtDiff(v=ans.jdt){
@@ -34,6 +35,9 @@ function jdtOdd(v=ans.jdt){
   if(y>99999)return{type:'BRUH',pts:5,
     live:`西元 ${y} 年？瀏覽器願意讓你選到這裡已經是奇蹟了。那時候太陽大概也不想上班了。`,
     ana:'把報告排到瀏覽器日期的極限才開始寫，拖延已經不是習慣，是一種宇宙尺度的信仰。'};
+  if(y>=10000)return{type:'BRUH',pts:5,
+    live:`西元 ${y} 年？年份都多一位數了。Y10K 問題發生時，研究小組不負任何責任。`,
+    ana:`把報告排到 ${y} 年才開始寫，連年份都要用五位數來寫，拖延規模已經超出曆法的設計範圍。`};
   if(y>=3000)return{type:'BRUH',pts:5,
     live:`${y} 年？屆時人類可能已經移居火星，報告請以全像投影方式繳交。`,
     ana:`把報告排到 ${y} 年才開始寫，研究小組建議直接把報告列為傳家之寶。`};
@@ -43,10 +47,13 @@ function jdtOdd(v=ans.jdt){
   return null;
 }
 // 日期欄位打字時，瀏覽器會先吐出 0002-… 這種半成品年份，所以停手 0.7 秒才判斷，避免一路亂叫
+// 瀏覽器看不懂的日期（例如超過它支援的年份）欄位值會是空的，只能從 badInput 知道使用者有選東西
+const JDT_BAD={type:'BRUH',pts:4,live:'你選的日期遠到連瀏覽器都看不懂了。請選一個人類還活著的年份。'};
 let jdtTm=0;
-function jdtLive(card,v,silent){
+function jdtLive(card,v,silent,el){
   clearTimeout(jdtTm);
-  const go=()=>{if(!document.body.contains(card))return;const o=jdtOdd(v);
+  const go=()=>{if(!document.body.contains(card))return;
+    const o=jdtOdd(v)||(!v&&el&&el.validity&&el.validity.badInput?JDT_BAD:null);
     if(!o){stats.jdtLive=null;return warn(card,'jdt','')}
     if(card.querySelector('.w-jdt')&&stats.jdtLive===o.live)return;stats.jdtLive=o.live;
     warn(card,'jdt',o.live);if(!silent){play('error');shake(card)}};
@@ -152,6 +159,35 @@ function openMarks(){
   if(g[4]===0)mark('tgA','SIMP',3,`受試者將本問卷出題者評為「非常重要」${g[0]===0?'，與媽媽同一個等級':''}。這顯示其很容易對花了心思的人產生感情，出題者受寵若驚。`);
   else if(g[4]===2)mark('tgA','SALT',3,`受試者對本問卷出題者的評價為「誰？」。這顯示其對眼前的人完全不在意，即使已經相處了 ${Object.keys(Q).length} 題。出題者表示：我是做這份問卷的人。`);
   if(marks.tgS)['tgM','tgW','tgX','tgA'].forEach(k=>mark(k));
+  comboMarks();
+}
+// ===== 組合判定：同一類選項選了好幾個，才給大分（單選一個時，各題自己的分數就夠了） =====
+// FOOD：跟食物有關的選項
+const FOOD_PICKS=[['e2',2,'聚會吵架也要繼續吃'],['s1',2,'把格子衣服看成綠豆糕'],['s2',1,'狐狸報恩變成醬板鴨'],['e5',7,'群組裡負責感謝便當'],
+  ['j1',3,'旅行規劃先問能不能吃'],['vid',1,'看完火鍋影片只記得小孩愛吃']];
+function foodCount(){
+  const hit=FOOD_PICKS.filter(([id,v])=>ans[id]===v).map(x=>x[2]);
+  const j3=Q.j3.opts.indexOf('已購買，小孩愛吃');if(j3>-1&&(ans.j3||[]).includes(j3))hit.push('常說「已購買，小孩愛吃」');
+  return hit;
+}
+// LIAR：不合常理的回答（前後矛盾、明顯在唬爛）
+// 「沒有覺得問卷越來越奇怪」（t4b）大多數人都會選，不算不合常理，不列入
+// 日期題另外算：選「今天」只是吐槽點，年份不合理（出生前、西元元年、一萬年後…）才算
+const ODD_MARKS=['ar','mb2','mbti','au2','vid2','jd','j4','j3e'];
+function oddCount(){
+  let n=ODD_MARKS.filter(k=>marks[k]&&marks[k].type==='LIAR').length;
+  if(jdtOdd())n++;
+  if(ans.q67===2)n++;  // 6 + 7 = 42
+  if(ans.m2===2)n++;   // 逐字稿講得很清楚是搭計程車
+  return n;
+}
+function comboMarks(){
+  const f=foodCount();
+  if(f.length>=2)mark('food2','FOOD',f.length>=3?10:5,`整份問卷有 ${f.length} 題的答案跟食物有關（${f.slice(0,3).join('、')}），大腦的最高決策者是胃。`,4);
+  else mark('food2');
+  const n=oddCount();
+  if(n>=2)mark('liar2','LIAR',n>=3?9:4,`整份問卷有 ${n} 個回答不合常理，研究小組已經分不出哪些是真的。`,4);
+  else mark('liar2');
 }
 // 重要程度：四列同一欄、只有一列不同時的吐槽（分析頁、結果頁共用）
 // 組員那一列最後落在「誰？」的話，補上 2.5 人的梗（原本逐列評論裡有，這裡不能弄丟）
