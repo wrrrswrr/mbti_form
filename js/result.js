@@ -292,7 +292,7 @@ function reveal(fast){
     $('#share').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast('連結已複製')).catch(()=>toast('複製失敗，直接把網址傳給朋友吧'))};
     if(fast){
       document.querySelectorAll('#slots span').forEach((s,i)=>s.textContent=r.type[i]);$('#slots').classList.add('final');
-      $('#sl').textContent='重新判定後，您的人格類型為';$('#sn').innerHTML=`<b>${r.type}｜${T.n}</b>${T.tag}`;
+      $('#sl').textContent='您的人格類型為';$('#sn').innerHTML=`<b>${r.type}｜${T.n}</b>${T.tag}`;
       const b=$('#rbody');b.style.display='block';b.classList.add('on');b.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');
       return;
     }
@@ -300,7 +300,7 @@ function reveal(fast){
     if(r.hid)$('#sn').textContent='偵測到隱藏作答模式，正在解鎖隱藏人格…';
     spin(r.type,()=>{
       $('#slots').classList.add('flip','final');play('vineboom');setTimeout(()=>play('airhorn'),500);
-      $('#sl').textContent='重新判定後，您的人格類型為';
+      $('#sl').textContent='您的人格類型為';
       $('#sn').innerHTML=`<b>${r.type}｜${T.n}</b>${T.tag}`;
       const b=$('#rbody');b.style.display='block';const fw=$('#frogwin');if(fw)frogWin(fw);
       setTimeout(()=>{b.classList.add('on');b.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')},300);
