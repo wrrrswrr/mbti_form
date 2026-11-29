@@ -80,7 +80,7 @@ const THEMES=[
   ['生活習慣方面，',['j1','j2','jd','jdt','j3a','j3b','j3c','j3e','j3d','j4','q3','pa','res','food2']]
 ];
 // 行為分析：作答過程中的小動作（「沒播放卻說有聽／有看」也算行為，不算思考方式）
-const BEH_KEYS=['liar2','ar','mb2','mbti','au2','vid2','spawn','au','vid','gagM'];
+const BEH_KEYS=['six7x','liar2','ar','mb2','mbti','au2','vid2','spawn','au','vid','gagM'];
 const isLie=k=>(k==='au2'||k==='vid2')&&marks[k]&&marks[k].type==='LIAR';
 // 句子上限：超過就照有趣度（同分看人格分數）挑，挑完再照題目順序排回去，讀起來才順
 const MAX_PER_THEME=3,MAX_BEH=4;

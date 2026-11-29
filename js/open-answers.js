@@ -46,6 +46,25 @@ function jdtOdd(v=ans.jdt){
     ana:'把報告排到自己的壽命之外，打算讓下一代繼承這份死線，非常有遠見。'};
   return null;
 }
+// ===== 67：暱稱、MBTI、形容出題者、為什麼填到這裡、報告日期都可能被填 67 =====
+// 阿拉伯數字的 67 前後不能接其他數字（避免 1670、2067 這種誤判），676767 連發可以；不用 lookbehind，舊版 iOS Safari 不支援
+const RX67=/(^|[^0-9０-９])(?:[6６]\s*[7７])+(?![0-9０-９])|六\s*七|六十七|陸\s*柒|six\s*seven/i;
+const is67=s=>RX67.test(String(s||''));
+// 日期：年份裡有 67（67、1967、2067、6767…）或 6 月 7 日
+function jdt67(v=ans.jdt){
+  const m=(v||'').match(/^\+?(\d{4,6})-(\d{2})-(\d{2})$/);if(!m)return null;
+  const ys=String(+m[1]),y67=ys.includes('67'),d67=+m[2]===6&&+m[3]===7;
+  if(!y67&&!d67)return null;
+  if(y67&&d67)return{type:'MEME',pts:5,six:true,
+    live:`${ys} 年 6 月 7 日？年份有 67，日期也是 6/7。你不是要寫報告，你是在集點。`,
+    ana:`把開始寫報告的日期訂在 ${ys} 年 6 月 7 日，年份、月份、日期一個都沒放過 67。`};
+  if(d67)return{type:'MEME',pts:4,six:true,
+    live:'6 月 7 日？……six seven。你選這天不是因為要寫報告吧。',
+    ana:'把開始寫報告的日期訂在 6 月 7 日，理由顯然跟報告無關。'};
+  return{type:'MEME',pts:4,six:true,
+    live:`${ys} 年？研究小組合理懷疑你選這一年，只是因為裡面有 67。`,
+    ana:`把開始寫報告的年份選在 ${ys} 年，研究小組找不到任何理由，除了 67。`};
+}
 // 日期欄位打字時，瀏覽器會先吐出 0002-… 這種半成品年份，所以停手 0.7 秒才判斷，避免一路亂叫
 // 瀏覽器看不懂的日期（例如超過它支援的年份）欄位值會是空的，只能從 badInput 知道使用者有選東西
 const JDT_BAD={type:'BRUH',pts:4,live:'你選的日期遠到連瀏覽器都看不懂了。請選一個人類還活著的年份。'};
@@ -53,16 +72,19 @@ let jdtTm=0;
 function jdtLive(card,v,silent,el){
   clearTimeout(jdtTm);
   const go=()=>{if(!document.body.contains(card))return;
-    const o=jdtOdd(v)||(!v&&el&&el.validity&&el.validity.badInput?JDT_BAD:null);
+    // 67 優先：1967 這種同時「出生前」又有 67 的，紅字講 67
+    const o=jdt67(v)||jdtOdd(v)||(!v&&el&&el.validity&&el.validity.badInput?JDT_BAD:null);
     if(!o){stats.jdtLive=null;return warn(card,'jdt','')}
     if(card.querySelector('.w-jdt')&&stats.jdtLive===o.live)return;stats.jdtLive=o.live;
-    warn(card,'jdt',o.live);if(!silent){play('error');shake(card)}};
+    warn(card,'jdt',o.live);if(silent)return;
+    if(o.six){play('sixseven');flash('6 7')}else{play('error');shake(card)}};
   if(silent)go();else jdtTm=setTimeout(go,700);
 }
 function openMarks(){
   // 簡答：三個字形容出題者
   const tw=(ans.tw||'').trim(),twq=`「${esc(tw)}」`;
-  if(tw){
+  if(tw&&is67(tw))mark('tw','MEME',3,`受試者以${twq}形容本問卷出題者。題目要三個字，受試者給了一個梗。研究小組判斷其腦中已經沒有形容詞，只剩下 6 跟 7。`);
+  else if(tw){
     // 關鍵字判斷一定會誤判，所以每種結果後面都補一句免責聲明
     const oops='（本判定由研究小組以關鍵字比對完成，準確率約等於星座運勢。若有誤判，代表你稱讚得很像在罵人，或是罵得很有創意。）';
     const kd=twKind(tw);
@@ -75,6 +97,7 @@ function openMarks(){
   // 段落：為什麼會填到這裡
   const pa=(ans.pa||'').trim(),pn=[...pa].length,uniq=new Set([...pa.replace(/\s/g,'')]).size;
   if(!pa)mark('pa');
+  else if(is67(pa))mark('pa','MEME',4,'被問到為什麼會填到這裡，第一個反應是 67。理由不重要，梗比較重要。',4);
   else if(uniq<=2)mark('pa','LIAR',3,'遇到規定就找最省力的方式剛好達標。',4);
   else if(PA_LOVE.test(pa))mark('pa','SIMP',4,'');  // 告白：寫進「你與研究小組」那段，不放性格分析
   else if(/報告|作業|讀書|考試|期末|期中|論文|上班|工作/.test(pa))mark('pa','LAZY',4,'很清楚自己在逃避什麼，而且逃得非常專業。',4);
@@ -85,8 +108,9 @@ function openMarks(){
   else if(/謝謝阿婆|ven|刀盾|醬板鴨|何意味|曼妙|留友看|擱供|麥可|露比|咩/i.test(pa))mark('pa','MEME',4,'腦中已經沒有正常的中文，只剩下梗。',3);
   else mark('pa','OKAY',1,'面對再亂七八糟的問卷都認真回答，是研究小組不配擁有的人。',2);
   // 日期：打算哪天開始寫報告
-  const d=jdtDiff(),jo=jdtOdd();
+  const d=jdtDiff(),jo=jdtOdd(),j6=jdt67();
   if(d==null)mark('jdt');
+  else if(j6)mark('jdt',j6.type,j6.pts,j6.ana,5);
   else if(jo)mark('jdt',jo.type,jo.pts,jo.ana,5);
   else if(d<0)mark('jdt','NERD',3,'不用死線逼也會自己動，組員上輩子一定燒了好香。',2);
   else if(d===0)mark('jdt','LIAR',3,'嘴上的「今天開始」，跟別人的「明天再說」是同一個意思。',3);
@@ -181,7 +205,21 @@ function oddCount(){
   if(ans.m2===2)n++;   // 逐字稿講得很清楚是搭計程車
   return n;
 }
+// 67：整份問卷有幾個地方填了 67
+function sixCount(){
+  const hit=[];
+  if(is67(ans.nick))hit.push('暱稱');
+  if(is67(ans.mytype))hit.push('MBTI 類型');
+  if(is67(ans.tw))hit.push('形容出題者');
+  if(is67(ans.pa))hit.push('為什麼填到這裡');
+  if(jdt67())hit.push('開始寫報告的日期');
+  if(ans.q67===1)hit.push('6 + 7');
+  return hit;
+}
 function comboMarks(){
+  const s=sixCount();
+  if(s.length>=3)mark('six7x','MEME',s.length>=4?12:7,`整份問卷有 ${s.length} 個地方填了 67（${s.join('、')}）。研究小組已經確認，受試者的大腦只剩下 6 跟 7 兩個數字。`,5);
+  else mark('six7x');
   const f=foodCount();
   if(f.length>=2)mark('food2','FOOD',f.length>=3?10:5,`整份問卷有 ${f.length} 題的答案跟食物有關（${f.slice(0,3).join('、')}），大腦的最高決策者是胃。`,4);
   else mark('food2');
