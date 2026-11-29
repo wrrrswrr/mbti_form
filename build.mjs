@@ -45,5 +45,8 @@ if(html.includes('css/style.css'))throw new Error('CSS 沒有成功內嵌');
 
 writeFileSync(`${OUT}/index.html`,html);
 copyFileSync('report.html',`${OUT}/report.html`);
+// 網站圖示：瀏覽器、LINE/IG 預覽、iPhone 都會自動來要 /favicon.ico、/apple-touch-icon*.png，沒有就是 404
+for(const f of ['favicon.ico','favicon.svg','apple-touch-icon.png'])copyFileSync(f,`${OUT}/${f}`);
+copyFileSync('apple-touch-icon.png',`${OUT}/apple-touch-icon-precomposed.png`);
 copyFileSync('_headers',`${OUT}/_headers`); // Cloudflare Pages 的快取設定（Vercel 用 vercel.json，會忽略這個檔）
 console.log(`built ${OUT}/: index.html, report.html, ${jsName} (${srcs.length} 個 js), ${Object.keys(soundMap).length} 個音效`);
