@@ -128,8 +128,12 @@ const TW_LIVE={
   diss:['系統偵測到疑似罵人。出題者假裝沒看到，但手在發抖。','偵測到負面評價。出題者已讀，並開始懷疑人生。'],
   praise:['系統偵測到稱讚。出題者看到這三個字，臉紅到螢幕都變暖了。你摸摸看。','這三個字，出題者會記一輩子。下輩子投胎也會帶著。','謝謝你。出題者決定把你寫進畢業典禮致詞的感謝名單，排在爸媽前面。','出題者剛剛偷偷截圖了，已設為手機桌布、鎖定畫面、LINE 大頭貼，還印出來護貝。','你怎麼可以這麼會說話。出題者已經哭了三包衛生紙，現在正在去買第四包的路上。','偵測到真心。出題者原本已經累到不想做期末了，看到這三個字，又可以再熬三個晚上。']
 };
+// 鑽題目漏洞：形容出題者就寫「三個字」、段落題就寫「五個字」
+const TW_META=/[三3３]\s*個?\s*字/,PA_META=/[五5５]\s*個?\s*字|湊.{0,2}字/;
 function twLive(card,v){
   const t=(v||'').trim();if([...t].length!==3)return warn(card,'tw2','');
+  if(TW_META.test(t)){if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;
+    play('error');warn(card,'tw2','你真的寫了「三個字」。字數完全正確，內容完全沒有。出題者表示：這招國小就看過了。');shake(card);return}
   const kd=twKind(t),L=TW_LIVE[kd];if(!L)return warn(card,'tw2','');
   if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;  // 同一組字不重複叫
   const h=[...t].reduce((s,c)=>s+c.charCodeAt(0),0);  // 同一組字固定同一句
@@ -140,6 +144,8 @@ function twLive(card,v){
 const PA_LOVE=/愛你|愛妳|愛死|好愛|超愛|最愛|喜歡你|喜歡妳|想你|想妳|嫁給我|娶我|在一起|告白|親親|抱抱|啾|💕|❤|♥|love you|ily/i;
 const PA_LIVE=['偵測到告白。出題者讀到這裡，已經開始挑婚紗了。','系統偵測到愛意。研究小組三位成員同時臉紅，其中一位把便當打翻了。','你怎麼可以這樣撩出題者。這段話已被印出來貼在床頭，每天睡前讀三遍。','偵測到真愛。這段文字已被設為研究小組群組的公告，永久置頂。','出題者讀完這段話心跳 180，已經叫了救護車，但不後悔。','我們也愛你。真的。比期末報告還愛。'];
 function paLive(card,v){
+  if(PA_META.test(v||'')){if(card.querySelector('.w-pa2')&&stats.paLive==='meta')return;stats.paLive='meta';
+    play('error');warn(card,'pa2','題目說最少 5 個字，你就拿字數本身來湊字數。字數也許達標了，誠意還沒。研究小組說會逐字閱讀，結果一秒就讀完了。');shake(card);return}
   const m=(v||'').match(PA_LOVE);if(!m)return warn(card,'pa2','');
   if(card.querySelector('.w-pa2')&&stats.paLive===m[0])return;stats.paLive=m[0];
   const h=[...m[0]].reduce((s,c)=>s+c.charCodeAt(0),0);

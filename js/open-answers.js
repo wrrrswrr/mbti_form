@@ -84,6 +84,7 @@ function openMarks(){
   // 簡答：三個字形容出題者
   const tw=(ans.tw||'').trim(),twq=`「${esc(tw)}」`;
   if(tw&&is67(tw))mark('tw','MEME',3,`受試者以${twq}形容本問卷出題者。題目要三個字，受試者給了一個梗。研究小組判斷其腦中已經沒有形容詞，只剩下 6 跟 7。`);
+  else if(tw&&TW_META.test(tw))mark('tw','BRUH',3,`受試者被要求用三個字形容本問卷出題者，於是寫下了${twq}。字面上完全符合規定，實際上什麼都沒說。研究小組判斷其是那種考卷寫「答案如上」的人。`);
   else if(tw){
     // 關鍵字判斷一定會誤判，所以每種結果後面都補一句免責聲明
     const oops='（本判定由研究小組以關鍵字比對完成，準確率約等於星座運勢。若有誤判，代表你稱讚得很像在罵人，或是罵得很有創意。）';
@@ -98,6 +99,7 @@ function openMarks(){
   const pa=(ans.pa||'').trim(),pn=[...pa].length,uniq=new Set([...pa.replace(/\s/g,'')]).size;
   if(!pa)mark('pa');
   else if(is67(pa))mark('pa','MEME',4,'被問到為什麼會填到這裡，第一個反應是 67。理由不重要，梗比較重要。',4);
+  else if(PA_META.test(pa))mark('pa','LAZY',3,'被要求最少寫五個字，寫出來的內容就是在講字數本身。規定有寫的一字不多，規定沒寫的一字不給。',4);
   else if(uniq<=2)mark('pa','LIAR',3,'遇到規定就找最省力的方式剛好達標。',4);
   else if(PA_LOVE.test(pa))mark('pa','SIMP',4,'');  // 告白：寫進「你與研究小組」那段，不放性格分析
   else if(/報告|作業|讀書|考試|期末|期中|論文|上班|工作/.test(pa))mark('pa','LAZY',4,'很清楚自己在逃避什麼，而且逃得非常專業。',4);
