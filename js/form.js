@@ -251,7 +251,7 @@ function gridKind(r,last=4){const c=[0,1,2,3,4].map(i=>r&&r[i]);if(c.some(x=>x==
     return{k:u.has(0)&&u.has(last)?'split':'two'}}
   return{k:'tie',n:c.length-u.size}}
 function onTextIn(t){const id=t.dataset&&t.dataset.id;if(!id)return;ans[id]=t.value;const c=$('#q_'+id);if(!c)return;c.classList.remove('bad');
-  if(id==='mytype')warn(c,'mb','');
+  if(id==='mytype'){warn(c,'mb','');knowLive()}
   if(c.querySelector('.w-vd'))warn(c,'vd','');
   if(id==='tw')twLive(c,t.value);
   if(id==='pa')paLive(c,t.value);
@@ -280,6 +280,7 @@ document.addEventListener('change',e=>{
   const gv=+t.value;if(GAG[id]&&GAG[id].includes(gv)&&(q.type!=='checkbox'||t.checked))
     GAGC.push({id,name:id==='jd'?(gv<=2?'匆匆忙忙、連滾帶爬':'從從容容、遊刃有餘'):q.opts[gv]});
   card.classList.remove('bad');picks[id]&&picks[id](+t.value,card,t,q);
+  if(id==='know')knowLive();
 });
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');
@@ -310,20 +311,26 @@ function checkAR(silent){
 }
 const MB_MSG=['請填寫有效的 MBTI 類型（例如：INFP、ESTJ）。','本問卷為正式學術問卷，請勿隨意填寫。','我們是很正經的問卷，請你也正經一點。','研究小組已經注意到你了。','好，你贏了。但這格還是要填對才能繼續。'];
 const FORGOT=/忘|不記得|不知道|不曉得|記不得|idk|不清楚/i;
+// 上一題選「忘記了」／「沒做過」卻在這格打字：邊打邊跳紅字，跟他說不用填也能下一頁
+const KN_MSG={1:'你上一題說「忘記了」欸，這格空著就好，不用硬想，直接按「下一頁」也可以。',
+  2:'你上一題說「沒做過」欸，那這格不用填喔，空著也能直接按「下一頁」。'};
+function knowLive(c=$('#q_mytype')){
+  if(!c)return;
+  warn(c,'kn',(ans.mytype||'').trim()&&KN_MSG[ans.know]||'');
+}
 function checkMbti(){
   const card=$('#q_mytype');if(!card)return true;const v=(ans.mytype||'').trim();
   warn(card,'mb','');
   if(!v){mark('mb2');return true}
-  if(MB_OK.test(v)){
-    stats.lastBad=null;
-    if(ans.know===1||ans.know===2){
-      warn(card,'mb',ans.know===2?'您剛剛選的是「沒有做過」。':'您剛剛選的是「有，但忘記了」。');shake(card);
-      mark('mb2','LIAR',3,ans.know===2?'說沒做過 MBTI 卻填得出類型，記憶有選擇性，跟欠錢的朋友一樣。':'說忘了自己的 MBTI，下一題馬上想起來，「忘記了」通常只是懶得想。',3);
-      const key=ans.know+v.toUpperCase();if(stats.knowWarned===key)return true;stats.knowWarned=key;return false}
-    mark('mb2');return true;
+  // 選「忘記了」或「沒做過」：這格本來就不用填，紅字（knowLive）已經跟他說了，這裡不擋，填了合法類型才記一筆 LIAR
+  if(ans.know===1||ans.know===2){
+    if(MB_OK.test(v))mark('mb2','LIAR',3,ans.know===2?'說沒做過 MBTI 卻填得出類型，記憶有選擇性，跟欠錢的朋友一樣。':'說忘了自己的 MBTI，下一題馬上想起來，「忘記了」通常只是懶得想。',3);
+    else mark('mb2');
+    mark('mbti');return true;
   }
+  if(MB_OK.test(v)){stats.lastBad=null;mark('mb2');return true}
   if(FORGOT.test(v)){
-    const msg=ans.know===0?'您上一題選的是「有，且<b>記得</b>自己的類型」。':ans.know===1?'我們知道你忘了，上一題就說過了。不記得的話這格可以空白。':'沒做過的話，這格可以空白就好。';
+    const msg='您上一題選的是「有，且<b>記得</b>自己的類型」。';
     warn(card,'mb',msg);shake(card);
     mark('mbti','LIAR',5,'剛說記得自己的 MBTI，下一秒就填「忘記」，前後矛盾不到十秒。',4);
     return false;
@@ -376,7 +383,7 @@ const hooks={
   pa(card){const t=card.querySelector('.ta');if(t.value)t.style.height=t.scrollHeight+'px';memeLive(card,'pa',ans.pa,true)},
   // 換頁回來時把 67、原神紅字補回去
   nick(card){memeLive(card,'nick',ans.nick,true)},
-  mytype(card){memeLive(card,'mytype',ans.mytype,true)},
+  mytype(card){memeLive(card,'mytype',ans.mytype,true);knowLive(card)},
   tw(card){memeLive(card,'tw',ans.tw,true)},
   jdt(card){if(ans.jdt)jdtLive(card,ans.jdt,true)}  // 換頁回來時把紅字補回去
 };
