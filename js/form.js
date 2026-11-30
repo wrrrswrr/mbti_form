@@ -1,6 +1,6 @@
 // 表單本體：畫面產生、必填與回應驗證、換頁、下拉選單、作答事件、基本資料檢查、逐字稿、各題 hooks
 function header(full){
-  return `<div class="card head"><h1>MBTI 人格傾向與日常行為調查</h1>${full?`<div class="desc">您好！我們是人格心理學專題研究小組，本問卷旨在探討 MBTI 十六型人格與日常行為模式之間的關聯。<br><br>・填答時間約 5 分鐘<br>・本問卷採匿名方式，所有資料僅作學術統計用途，不會對外公開<br>・請依照您「最直覺」的反應作答，沒有對錯之分<br><br>填答完成後，系統將依據您的作答產生個人化的人格分析報告。感謝您撥空協助！</div>`:''}<div class="gl"><a href="#" data-gl="login">登入 Gooogle</a> 即可儲存進度。<a href="#" data-gl="help">瞭解詳情</a></div><div class="meta">* 表示必填問題</div></div>`;
+  return `<div class="card head"><h1>MBTI 人格傾向與日常行為調查</h1>${full?`<div class="desc">您好！我們是人格心理學專題研究小組，本問卷旨在探討 MBTI 十六型人格與日常行為模式之間的關聯。<br><br>・填答時間約 5 分鐘<br>・本問卷採匿名方式，所有資料僅作學術統計用途，不會對外公開<br>・請依照您「最直覺」的反應作答，沒有對錯之分<br><br>填答完成後，系統將依據您的作答產生個人化的人格分析報告。感謝您撥空協助！<div class="disc">※ 小聲說明：這不是真的 Google 表單，只是長得很像而已，也不會收集任何資料，你的答案只會留在你自己的螢幕上。這是我們節目《${CONFIG.showName}》的宣傳用小測驗，純屬娛樂，跟正式的 MBTI 測驗沒有任何關係，結果看看笑笑就好，千萬別當真。我們只是一群為了學分在掙扎的大學生，如果有哪裡讓你不舒服，先跟你說聲抱歉，拜託手下留情，不要炎上我們。</div></div>`:''}<div class="gl"><a href="#" data-gl="login">登入 Gooogle</a> 即可儲存進度。<a href="#" data-gl="help">瞭解詳情</a></div><div class="meta">* 表示必填問題</div></div>`;
 }
 const lateOf=q=>q.late===undefined?[]:[].concat(q.late);
 function optHTML(q,o,k,extra=''){
