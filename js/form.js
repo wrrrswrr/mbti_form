@@ -134,13 +134,22 @@ const TW_LIVE={
 const TW_META=/[三3３]\s*個?\s*字/,PA_META=/[五5５]\s*個?\s*字|湊.{0,2}字/;
 // 用數字湊字數：形容出題者三個字全是數字（87 這種罵人的不算）；段落題扣掉數字後不到 5 個字（67 另外有梗，不算）
 const twDigits=t=>/^[0-9０-９]+$/.test(t)&&!is67(t)&&twKind(t)!=='swear';
-const paDigits=v=>{const s=(v||'').replace(/\s/g,''),r=s.replace(/[0-9０-９]/g,'');return s!==r&&[...r].length<5&&!is67(v)};
+// 段落題：總長有到 5 個字、但扣掉數字就不到 5 個字，才算「靠數字湊到」（還在打字、字數還沒到的不算）
+const paDigits=v=>{const s=(v||'').replace(/\s/g,''),r=s.replace(/[0-9０-９]/g,'');return s!==r&&[...s].length>=5&&[...r].length<5&&!is67(v)};
+// 數字湊數的紅字：停手 1 秒、而且內容沒再變，才跳出來（不然打到一半「因為1」就被抓）
+const numTm={};
+function numLive(card,id,key,txt,cur){
+  clearTimeout(numTm[id]);
+  numTm[id]=setTimeout(()=>{if(!document.body.contains(card)||(ans[id]||'').trim()!==cur)return;
+    play('error');warn(card,key,txt);shake(card)},1000);
+}
 function twLive(card,v){
+  clearTimeout(numTm.tw);
   const t=(v||'').trim();if([...t].length!==3)return warn(card,'tw2','');
   if(TW_META.test(t)){if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;
     play('error');warn(card,'tw2','你真的寫了「三個字」。字數完全正確，內容完全沒有。出題者表示：這招國小就看過了。');shake(card);return}
-  if(twDigits(t)){if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;
-    play('error');warn(card,'tw2','叫你用三個字形容出題者，你給三個數字？出題者不是密碼鎖，這樣解不開的。');shake(card);return}
+  if(twDigits(t)){if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;warn(card,'tw2','');
+    return numLive(card,'tw','tw2','叫你用三個字形容出題者，你給三個數字？出題者不是密碼鎖，這樣解不開的。',t)}
   const kd=twKind(t),L=TW_LIVE[kd];if(!L)return warn(card,'tw2','');
   if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;  // 同一組字不重複叫
   const h=[...t].reduce((s,c)=>s+c.charCodeAt(0),0);  // 同一組字固定同一句
@@ -153,8 +162,9 @@ const PA_LIVE=['偵測到告白。出題者讀到這裡，已經開始挑婚紗�
 function paLive(card,v){
   if(PA_META.test(v||'')){if(card.querySelector('.w-pa2')&&stats.paLive==='meta')return;stats.paLive='meta';
     play('error');warn(card,'pa2','題目說最少 5 個字，你就拿字數本身來湊字數。字數也許達標了，誠意還沒。研究小組說會逐字閱讀，結果一秒就讀完了。');shake(card);return}
-  if(paDigits(v)){if(card.querySelector('.w-pa2')&&stats.paLive==='num')return;stats.paLive='num';
-    play('error');warn(card,'pa2','用數字湊字數？研究小組說會逐字閱讀，不是逐數字閱讀。');shake(card);return}
+  clearTimeout(numTm.pa);
+  if(paDigits(v)){if(card.querySelector('.w-pa2')&&stats.paLive==='num')return;stats.paLive='num';warn(card,'pa2','');
+    return numLive(card,'pa','pa2','用數字湊字數？研究小組說會逐字閱讀，不是逐數字閱讀。',(v||'').trim())}
   const m=(v||'').match(PA_LOVE);if(!m)return warn(card,'pa2','');
   if(card.querySelector('.w-pa2')&&stats.paLive===m[0])return;stats.paLive=m[0];
   const h=[...m[0]].reduce((s,c)=>s+c.charCodeAt(0),0);
