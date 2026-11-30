@@ -87,6 +87,7 @@ function openMarks(){
   // 簡答：三個字形容出題者
   const tw=(ans.tw||'').trim(),twq=`「${esc(tw)}」`;
   if(tw&&is67(tw))mark('tw','MEME',3,`受試者以${twq}形容本問卷出題者。題目要三個字，受試者給了一個梗。研究小組判斷其腦中已經沒有形容詞，只剩下 6 跟 7。`);
+  else if(tw&&/何\s*意\s*味|hyw/i.test(tw))mark('tw','MEME',3,`受試者以${twq}形容本問卷出題者。研究小組開會討論了很久，最後全體一致決定反問受試者：何意味？`);
   else if(tw&&TW_META.test(tw))mark('tw','BRUH',3,`受試者被要求用三個字形容本問卷出題者，於是寫下了${twq}。字面上完全符合規定，實際上什麼都沒說。研究小組判斷其是那種考卷寫「答案如上」的人。`);
   else if(tw&&twDigits(tw))mark('tw','BRUH',3,`受試者被要求用三個字形容本問卷出題者，結果交出了${twq}。研究小組試過當密碼、當樂透號碼、當學號，都對不上。`);
   else if(tw){
