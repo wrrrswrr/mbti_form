@@ -26,7 +26,7 @@ setInterval(actTick,1000);
 document.addEventListener('visibilitychange',actTick);
 addEventListener('pagehide',()=>{actTick();ACT.last=0});
 // 舊版存檔沒有 stats.act 的話，退回用「打開 → 提交」的總時間
-const SPED_SEC=120;  // 少於這個秒數填完 → SPED 隱藏人格
+const SPED_SEC=180;  // 少於這個秒數填完 → SPED 隱藏人格
 const durSec=()=>!stats.t1?null:stats.act!=null?Math.round(stats.act/1000):stats.t0?Math.round((stats.t1-stats.t0)/1000):null;
 const durTxt=s=>s==null?'—':s<60?`${s} 秒`:`${Math.floor(s/60)} 分 ${s%60} 秒`;
 // BOTS：所有選擇題（使用者自己點的）都是第一個選項；倒數題被系統代答的那題不算
