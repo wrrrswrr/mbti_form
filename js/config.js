@@ -17,6 +17,7 @@ const BRAINWASH=['高峰期的街上堆滿車子長長的一隊堵塞max','夢�
 // （之後補上 mp3 檔，再把那行加回來就會改播檔案）
 const SOUND_FILES={
   sixseven:'sounds/67.mp3',
+  genshin:'sounds/genshin.mp3',  // 打到「原神」的開機音效，8.45 秒，配合 style.css 的 #gen 動畫
   frog:'sounds/frog.mp3',
   muaji:'sounds/muaji.mp3',
   car:'sounds/car.mp3',

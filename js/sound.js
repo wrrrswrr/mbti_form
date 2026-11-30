@@ -38,7 +38,10 @@ function noise(dur,freq,q,vol,lfoF=0,lfoAmt=0){
   s.connect(f).connect(g).connect(out());s.start();s.stop(t+dur);
 }
 let bus=null;const live=new Set();
-const FREE={frog:1};
+// FREE：不會被之後的音效打斷（原神要完整播完）
+const FREE={frog:1,genshin:1};
+// 個別音檔音量倍率：超過 1 的會接一個限幅器，放大後太大聲的地方壓住，不會爆音
+const GAIN={genshin:1.8};
 let freeNow=false;
 function out(){if(freeNow)return dest();if(!bus){bus=A().createGain();bus.connect(dest())}return bus}
 function stopAll(){
@@ -80,7 +83,7 @@ function loadBuf(k){
     delete BUF[k];if(e==='dec')useEl[k]=true;return null});
 }
 function elPlay(k,h){
-  const el=h.el=new Audio(SOUND_FILES[k]);el.volume=.9*VOL;
+  const el=h.el=new Audio(SOUND_FILES[k]);el.volume=Math.min(1,.9*VOL*(GAIN[k]||1));
   el.onended=()=>live.delete(h);
   const p=el.play();
   return p&&p.then?p.then(()=>true,()=>false):Promise.resolve(true);
@@ -102,8 +105,10 @@ function playRaw(k,ch){
     if(h.dead)return;
     if(!ok){done();return hint()}
     if(buf){
-      const a=A(),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.9;
-      s.connect(g).connect(free?dest():out());s.onended=done;s.start();h.src=s;return}
+      const a=A(),s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=.9*(GAIN[k]||1);
+      let n=s.connect(g);
+      if(GAIN[k]>1){const c=a.createDynamicsCompressor();c.threshold.value=-3;c.knee.value=0;c.ratio.value=20;c.attack.value=.003;c.release.value=.1;n=n.connect(c)}
+      n.connect(free?dest():out());s.onended=done;s.start();h.src=s;return}
     if(file)return elPlay(k,h).then(played=>{if(!played&&!h.dead)syn()});
     syn();
   }).catch(done);

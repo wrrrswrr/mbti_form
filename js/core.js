@@ -2,6 +2,17 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+// 打到「原神」的開機畫面：先變全白，再慢慢浮出 logo（圖在 images.js 的 GEN_IMG，樣式在 style.css 的 #gen）
+function genFlash(){
+  let g=$('#gen');
+  if(!g){document.body.insertAdjacentHTML('beforeend',`<div id="gen"><img src="${GEN_IMG}" alt=""></div>`);g=$('#gen');
+    // 播放期間不能關、不能點、不能捲動，逼大家看完；動畫播完才拿掉 on，不然透明的白畫面會一直擋住點擊
+    g.addEventListener('animationend',e=>{if(e.target===g)g.classList.remove('on')});
+    ['touchmove','wheel'].forEach(t=>g.addEventListener(t,e=>e.preventDefault(),{passive:false}))}
+  // 把輸入框的焦點拿掉（手機鍵盤會收起來），不然還是可以在白畫面底下繼續打字
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  g.classList.remove('on');void g.offsetWidth;g.classList.add('on');
+}
 function flash(txt){const f=$('#flash');f.textContent=txt;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 // ===== 圖示：全部用內嵌 SVG 線條圖示（2px 圓角線條），不用 emoji／特殊符號，避免手機自動變成 emoji =====

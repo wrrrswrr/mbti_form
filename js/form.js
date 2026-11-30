@@ -132,10 +132,15 @@ const TW_LIVE={
 };
 // 鑽題目漏洞：形容出題者就寫「三個字」、段落題就寫「五個字」
 const TW_META=/[三3３]\s*個?\s*字/,PA_META=/[五5５]\s*個?\s*字|湊.{0,2}字/;
+// 用數字湊字數：形容出題者三個字全是數字（87 這種罵人的不算）；段落題扣掉數字後不到 5 個字（67 另外有梗，不算）
+const twDigits=t=>/^[0-9０-９]+$/.test(t)&&!is67(t)&&twKind(t)!=='swear';
+const paDigits=v=>{const s=(v||'').replace(/\s/g,''),r=s.replace(/[0-9０-９]/g,'');return s!==r&&[...r].length<5&&!is67(v)};
 function twLive(card,v){
   const t=(v||'').trim();if([...t].length!==3)return warn(card,'tw2','');
   if(TW_META.test(t)){if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;
     play('error');warn(card,'tw2','你真的寫了「三個字」。字數完全正確，內容完全沒有。出題者表示：這招國小就看過了。');shake(card);return}
+  if(twDigits(t)){if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;
+    play('error');warn(card,'tw2','叫你用三個字形容出題者，你給三個數字？出題者不是密碼鎖，這樣解不開的。');shake(card);return}
   const kd=twKind(t),L=TW_LIVE[kd];if(!L)return warn(card,'tw2','');
   if(card.querySelector('.w-tw2')&&stats.twLive===t)return;stats.twLive=t;  // 同一組字不重複叫
   const h=[...t].reduce((s,c)=>s+c.charCodeAt(0),0);  // 同一組字固定同一句
@@ -148,24 +153,37 @@ const PA_LIVE=['偵測到告白。出題者讀到這裡，已經開始挑婚紗�
 function paLive(card,v){
   if(PA_META.test(v||'')){if(card.querySelector('.w-pa2')&&stats.paLive==='meta')return;stats.paLive='meta';
     play('error');warn(card,'pa2','題目說最少 5 個字，你就拿字數本身來湊字數。字數也許達標了，誠意還沒。研究小組說會逐字閱讀，結果一秒就讀完了。');shake(card);return}
+  if(paDigits(v)){if(card.querySelector('.w-pa2')&&stats.paLive==='num')return;stats.paLive='num';
+    play('error');warn(card,'pa2','用數字湊字數？研究小組說會逐字閱讀，不是逐數字閱讀。');shake(card);return}
   const m=(v||'').match(PA_LOVE);if(!m)return warn(card,'pa2','');
   if(card.querySelector('.w-pa2')&&stats.paLive===m[0])return;stats.paLive=m[0];
   const h=[...m[0]].reduce((s,c)=>s+c.charCodeAt(0),0);
   play('ding');warn(card,'pa2',PA_LIVE[h%PA_LIVE.length]);
 }
-// 手寫題打 67：跳紅字＋「6 7」音效。停手 0.7 秒才判斷，打 676767 的過程中不會一直叫；判斷規則（is67）在 open-answers.js
-const SIX_LIVE={nick:'暱稱叫 67？接下來每一題研究小組都會這樣叫你，請做好心理準備。',
-  mytype:'MBTI 只有 16 種，裡面沒有 67。',
-  tw:'題目說用三個字形容出題者，不是用三個字玩梗。出題者表示：我不是 67。',
-  pa:'研究小組說會逐字閱讀（真的），結果讀到 67。'};
-const sixTm={};
-function sixLive(card,id,v,silent){
-  clearTimeout(sixTm[id]);
+// 手寫題打到梗（67、原神）：跳紅字＋音效。停手 0.7 秒才判斷，打 676767 的過程中不會一直叫
+// 判斷規則（is67、isGen）在 open-answers.js
+const MEME_LIVE=[
+  {k:'six',test:v=>is67(v),fx:()=>{play('sixseven');flash('6 7')},txt:{
+    nick:'暱稱叫 67？接下來每一題研究小組都會這樣叫你，請做好心理準備。',
+    mytype:'MBTI 只有 16 種，裡面沒有 67。',
+    tw:'題目說用三個字形容出題者，不是用三個字玩梗。出題者表示：我不是 67。',
+    pa:'研究小組說會逐字閱讀（真的），結果讀到 67。'}},
+  {k:'gen',test:v=>isGen(v),fx:()=>{stopAll();play('genshin');genFlash()},txt:{
+    nick:'原神，啟動！偵測到旅行者。研究小組已將本問卷改為每日委託，填完可領 60 原石（騙你的）。',
+    mytype:'原神，啟動！MBTI 只有 16 型，沒有「旅行者」這一型。',
+    tw:'原神，啟動！出題者被形容成一款遊戲了。研究小組還在開會討論這算稱讚還是罵人。',
+    pa:'原神，啟動！你填到這裡的原因研究小組已經猜到了：體力用完了，沒事做。'}}];
+const memeTm={};
+function memeLive(card,id,v,silent){
+  // 開始打字就先把原神音檔（340KB）載好，真的打到原神時聲音才能跟 logo 動畫對上
+  if(!silent&&!memeLive.pre){memeLive.pre=true;try{loadBuf('genshin')}catch(e){}}
+  clearTimeout(memeTm[id]);
   const go=()=>{if(!document.body.contains(card))return;
-    if(!is67(v))return warn(card,'six','');
-    if(card.querySelector('.w-six'))return;  // 已經在叫了，繼續打字不重複叫
-    warn(card,'six',SIX_LIVE[id]);if(!silent){play('sixseven');flash('6 7')}};
-  if(silent)go();else sixTm[id]=setTimeout(go,700);
+    MEME_LIVE.forEach(m=>{
+      if(!m.test(v))return warn(card,m.k,'');
+      if(card.querySelector('.w-'+m.k))return;  // 已經在叫了，繼續打字不重複叫
+      warn(card,m.k,m.txt[id]);if(!silent)m.fx()})};
+  if(silent)go();else memeTm[id]=setTimeout(go,700);
 }
 function validate(){
   let first=null;
@@ -223,7 +241,7 @@ function onTextIn(t){const id=t.dataset&&t.dataset.id;if(!id)return;ans[id]=t.va
   if(id==='tw')twLive(c,t.value);
   if(id==='pa')paLive(c,t.value);
   if(id==='jdt')jdtLive(c,t.value,false,t);
-  if(SIX_LIVE[id])sixLive(c,id,t.value);
+  if(MEME_LIVE[0].txt[id])memeLive(c,id,t.value);
   if(t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+'px';const n=c.querySelector('.tac');if(n)n.textContent=`已輸入 ${[...t.value.trim()].length} 字`}}
 document.addEventListener('input',e=>onTextIn(e.target));
 document.addEventListener('change',e=>{
@@ -345,11 +363,11 @@ const hooks={
   au(card){auBind(card)},
   cap(card){const l=card.querySelector('#rcl');if(l)l.onclick=()=>capOpen(card)},
   up(card,q){upBind(card,q)},
-  pa(card){const t=card.querySelector('.ta');if(t.value)t.style.height=t.scrollHeight+'px';sixLive(card,'pa',ans.pa,true)},
-  // 換頁回來時把 67 紅字補回去
-  nick(card){sixLive(card,'nick',ans.nick,true)},
-  mytype(card){sixLive(card,'mytype',ans.mytype,true)},
-  tw(card){sixLive(card,'tw',ans.tw,true)},
+  pa(card){const t=card.querySelector('.ta');if(t.value)t.style.height=t.scrollHeight+'px';memeLive(card,'pa',ans.pa,true)},
+  // 換頁回來時把 67、原神紅字補回去
+  nick(card){memeLive(card,'nick',ans.nick,true)},
+  mytype(card){memeLive(card,'mytype',ans.mytype,true)},
+  tw(card){memeLive(card,'tw',ans.tw,true)},
   jdt(card){if(ans.jdt)jdtLive(card,ans.jdt,true)}  // 換頁回來時把紅字補回去
 };
 

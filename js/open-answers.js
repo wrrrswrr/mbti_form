@@ -50,6 +50,9 @@ function jdtOdd(v=ans.jdt){
 // 阿拉伯數字的 67 前後不能接其他數字（避免 1670、2067 這種誤判），676767 連發可以；不用 lookbehind，舊版 iOS Safari 不支援
 const RX67=/(^|[^0-9０-９])(?:[6６]\s*[7７])+(?![0-9０-９])|六\s*七|六十七|陸\s*柒|six\s*seven/i;
 const is67=s=>RX67.test(String(s||''));
+// 原神：含同音字（元神、圓身、源深…），中間夾空白或逗號也算
+const RXGEN=/[原元圓源員園緣援媛猿遠袁][\s，,、]*[神深身紳]|genshin|yuan\s*shen/i;
+const isGen=s=>RXGEN.test(String(s||''));
 // 日期：年份裡有 67（67、1967、2067、6767…）或 6 月 7 日
 function jdt67(v=ans.jdt){
   const m=(v||'').match(/^\+?(\d{4,6})-(\d{2})-(\d{2})$/);if(!m)return null;
@@ -85,6 +88,7 @@ function openMarks(){
   const tw=(ans.tw||'').trim(),twq=`「${esc(tw)}」`;
   if(tw&&is67(tw))mark('tw','MEME',3,`受試者以${twq}形容本問卷出題者。題目要三個字，受試者給了一個梗。研究小組判斷其腦中已經沒有形容詞，只剩下 6 跟 7。`);
   else if(tw&&TW_META.test(tw))mark('tw','BRUH',3,`受試者被要求用三個字形容本問卷出題者，於是寫下了${twq}。字面上完全符合規定，實際上什麼都沒說。研究小組判斷其是那種考卷寫「答案如上」的人。`);
+  else if(tw&&twDigits(tw))mark('tw','BRUH',3,`受試者被要求用三個字形容本問卷出題者，結果交出了${twq}。研究小組試過當密碼、當樂透號碼、當學號，都對不上。`);
   else if(tw){
     // 關鍵字判斷一定會誤判，所以每種結果後面都補一句免責聲明
     const oops='（本判定由研究小組以關鍵字比對完成，準確率約等於星座運勢。若有誤判，代表你稱讚得很像在罵人，或是罵得很有創意。）';
@@ -100,6 +104,7 @@ function openMarks(){
   if(!pa)mark('pa');
   else if(is67(pa))mark('pa','MEME',4,'被問到為什麼會填到這裡，第一個反應是 67。理由不重要，梗比較重要。',4);
   else if(PA_META.test(pa))mark('pa','LAZY',3,'被要求最少寫五個字，寫出來的內容就是在講字數本身。規定有寫的一字不多，規定沒寫的一字不給。',4);
+  else if(paDigits(pa))mark('pa','LAZY',3,'段落題最少要五個字，就用數字把字數補滿。數學不一定好，但湊數非常專業。',4);
   else if(uniq<=2)mark('pa','LIAR',3,'遇到規定就找最省力的方式剛好達標。',4);
   else if(PA_LOVE.test(pa))mark('pa','SIMP',4,'');  // 告白：寫進「你與研究小組」那段，不放性格分析
   else if(/報告|作業|讀書|考試|期末|期中|論文|上班|工作/.test(pa))mark('pa','LAZY',4,'很清楚自己在逃避什麼，而且逃得非常專業。',4);
@@ -218,7 +223,13 @@ function sixCount(){
   if(ans.q67===1)hit.push('6 + 7');
   return hit;
 }
+function genCount(){
+  return [['nick','暱稱'],['mytype','MBTI 類型'],['tw','形容出題者'],['pa','為什麼填到這裡']].filter(([k])=>isGen(ans[k])).map(x=>x[1]);
+}
 function comboMarks(){
+  const g=genCount();
+  if(g.length)mark('gen','MEME',g.length>=2?7:4,`受試者在「${g.join('」、「')}」${g.length>=2?`共 ${g.length} 題`:''}打出了「原神」（或其同音字）。研究小組判斷其腦中有一個開關，聽到 yuán shén 兩個音就會自動按下「啟動」。`,5);
+  else mark('gen');
   const s=sixCount();
   if(s.length>=3)mark('six7x','MEME',s.length>=4?12:7,`整份問卷有 ${s.length} 個地方填了 67（${s.join('、')}）。研究小組已經確認，受試者的大腦只剩下 6 跟 7 兩個數字。`,5);
   else mark('six7x');
