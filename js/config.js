@@ -5,7 +5,7 @@ const CONFIG={
   igUrl:'https://www.instagram.com/mbti_survivalguide/',
   videoThankSec:30, // 點進最新影片後待超過幾秒就感謝他（影片 10 分鐘，不強求看完）
   ytChannelUrl:'https://youtube.com/channel/UCPcDNWfqmAapUuud4d6ahCg',
-  videoUrl:'https://www.youtube.com/watch?v=xCZVvScZX70',
+  videoUrl:'https://www.youtube.com/watch?v=sDkw7Tjwr2k',
   hotpotId:'dMTy6C4UiQ4',
   hotpotFile:'',
   rickId:'dQw4w9WgXcQ'
